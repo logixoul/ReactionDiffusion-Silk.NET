@@ -3,8 +3,9 @@ using Silk.NET.OpenGL;
 using Silk.NET.Windowing;
 using System;
 using Silk.NET.Maths;
+using ReactionDiffusion_Silk.NET.OpenGLWrappers;
 
-namespace Tutorial
+namespace ReactionDiffusion_Silk.NET
 {
     class Program
     {
@@ -72,7 +73,7 @@ namespace Tutorial
             Vao.VertexAttributePointer(0, 3, VertexAttribPointerType.Float, 5, 0);
             Vao.VertexAttributePointer(1, 2, VertexAttribPointerType.Float, 5, 3);
 
-            Shader = new Shader(Gl, "shader.vert", "shader.frag");
+            Shader = new OpenGLWrappers.Shader(Gl, "shader.vert", "shader.frag");
             
             Texture = new Texture(Gl, "silk.png");
         }

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using Silk.NET.OpenGL;
 
-namespace Tutorial
+namespace ReactionDiffusion_Silk.NET.OpenGLWrappers
 {
     public class Shader : IDisposable
     {

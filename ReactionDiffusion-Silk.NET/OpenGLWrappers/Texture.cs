@@ -3,7 +3,7 @@ using System.IO;
 using Silk.NET.OpenGL;
 using StbImageSharp;
 
-namespace Tutorial
+namespace ReactionDiffusion_Silk.NET.OpenGLWrappers
 {
     public class Texture : IDisposable
     {
