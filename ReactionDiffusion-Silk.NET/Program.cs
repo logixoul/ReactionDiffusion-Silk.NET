@@ -4,6 +4,8 @@ using Silk.NET.Windowing;
 using System;
 using Silk.NET.Maths;
 using ReactionDiffusion_Silk.NET.OpenGLWrappers;
+using Texture = ReactionDiffusion_Silk.NET.OpenGLWrappers.Texture;
+using Shader = ReactionDiffusion_Silk.NET.OpenGLWrappers.Shader;
 
 namespace ReactionDiffusion_Silk.NET
 {
@@ -11,30 +13,12 @@ namespace ReactionDiffusion_Silk.NET
     {
         private static IWindow window;
         private static GL Gl;
+        private static GraphicsContext GraphicsContext;
 
         //Our new abstracted objects, here we specify what the types are.
-        private static BufferObject<float> Vbo;
-        private static BufferObject<uint> Ebo;
-        private static VertexArrayObject<float, uint> Vao;
-
+        
         public static Texture Texture;
         private static Shader Shader;
-
-        private static readonly float[] Vertices =
-        {
-            //X    Y      Z     S    T
-             0.5f,  0.5f, 0.0f, 1.0f, 0.0f,
-             0.5f, -0.5f, 0.0f, 1.0f, 1.0f,
-            -0.5f, -0.5f, 0.0f, 0.0f, 1.0f,
-            -0.5f,  0.5f, 0.5f, 0.0f, 0.0f
-        };
-
-        private static readonly uint[] Indices =
-        {
-            0, 1, 3,
-            1, 2, 3
-        };
-
 
         private static void Main(string[] args)
         {
@@ -63,17 +47,11 @@ namespace ReactionDiffusion_Silk.NET
             }
 
             Gl = GL.GetApi(window);
+            GraphicsContext = new GraphicsContext(Gl);
 
             //Instantiating our new abstractions
-            Ebo = new BufferObject<uint>(Gl, Indices, BufferTargetARB.ElementArrayBuffer);
-            Vbo = new BufferObject<float>(Gl, Vertices, BufferTargetARB.ArrayBuffer);
-            Vao = new VertexArrayObject<float, uint>(Gl, Vbo, Ebo);
 
-            //Telling the VAO object how to lay out the attribute pointers
-            Vao.VertexAttributePointer(0, 3, VertexAttribPointerType.Float, 5, 0);
-            Vao.VertexAttributePointer(1, 2, VertexAttribPointerType.Float, 5, 3);
-
-            Shader = new OpenGLWrappers.Shader(Gl, "shader.vert", "shader.frag");
+            Shader = new Shader(Gl, "shader.vert", "shader.frag");
             
             Texture = new Texture(Gl, "silk.png");
         }
@@ -83,15 +61,14 @@ namespace ReactionDiffusion_Silk.NET
             Gl.Clear((uint) ClearBufferMask.ColorBufferBit);
 
             //Binding and using our VAO and shader.
-            Vao.Bind();
             Shader.Use();
 
             Texture.Bind(TextureUnit.Texture0);
             
             //Setting a uniform.
             Shader.SetUniform("uTexture", 0);
-
-            Gl.DrawElements(PrimitiveType.Triangles, (uint) Indices.Length, DrawElementsType.UnsignedInt, null);
+            var painter = new Painter(GraphicsContext);
+            painter.DrawRect();
         }
 
         private static void OnFramebufferResize(Vector2D<int> newSize)
@@ -102,9 +79,7 @@ namespace ReactionDiffusion_Silk.NET
         private static void OnClose()
         {
             //Remember to dispose all the instances.
-            Vbo.Dispose();
-            Ebo.Dispose();
-            Vao.Dispose();
+            GraphicsContext.Dispose();
             Shader.Dispose();
             Texture.Dispose();
         }

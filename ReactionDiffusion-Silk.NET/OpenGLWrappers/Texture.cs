@@ -1,7 +1,9 @@
-using System;
-using System.IO;
+using Silk.NET.Core.Native;
 using Silk.NET.OpenGL;
 using StbImageSharp;
+using System;
+using System.IO;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ReactionDiffusion_Silk.NET.OpenGLWrappers
 {
@@ -12,41 +14,46 @@ namespace ReactionDiffusion_Silk.NET.OpenGLWrappers
 
         public unsafe Texture(GL gl, string path)
         {
-            //Saving the gl instance.
-            _gl = gl;
-
-            //Generating the opengl handle;
-            _handle = _gl.GenTexture();
-            Bind();
+            Initialize(gl);
             
             // Load the image from memory.
             ImageResult result = ImageResult.FromMemory(File.ReadAllBytes(path), ColorComponents.RedGreenBlueAlpha);
-            
-            fixed (byte* ptr = result.Data)
-            {
-                // Create our texture and upload the image data.
-                _gl.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba, (uint) result.Width, 
-                    (uint) result.Height, 0, PixelFormat.Rgba, PixelType.UnsignedByte, ptr);
-            }
+
+            UploadData(result.Data.AsSpan(), (uint)result.Width, (uint)result.Height, InternalFormat.Rgba, PixelFormat.Rgba, PixelType.UnsignedByte);
 
             SetParameters();
         }
 
         public unsafe Texture(GL gl, Span<byte> data, uint width, uint height)
         {
+            Initialize(gl);
+
+            UploadData(data, width, height, InternalFormat.Rgba, PixelFormat.Rgba, PixelType.UnsignedByte);
+        }
+
+        public unsafe Texture(GL gl, Span<float> data, uint width, uint height)
+        {
+            Initialize(gl);
+
+            UploadData(data, width, height, InternalFormat.R16f, PixelFormat.Red, PixelType.Float);
+        }
+
+        private void Initialize(GL gl)
+        {
             //Saving the gl instance.
             _gl = gl;
 
             //Generating the opengl handle;
             _handle = _gl.GenTexture();
+        }
+
+        private unsafe void UploadData<T>(Span<T> data, uint width, uint height, InternalFormat internalFormat, PixelFormat pixelFormat, PixelType pixelType)
+        {
             Bind();
 
-            //We want the ability to create a texture using data generated from code aswell.
-            fixed (void* d = &data[0])
+            fixed (void* ptr = &data[0])
             {
-                //Setting the data of a texture.
-                _gl.TexImage2D(TextureTarget.Texture2D, 0, (int) InternalFormat.Rgba, width, height, 0, PixelFormat.Rgba, PixelType.UnsignedByte, d);
-                SetParameters();
+                _gl.TexImage2D(TextureTarget.Texture2D, 0, InternalFormat.Rgba, width, height, 0, PixelFormat.Rgba, PixelType.UnsignedByte, ptr);
             }
         }
 
